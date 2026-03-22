@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Birthday Magic ✨</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --baby-pink: #fec5d5;
+            --baby-pink-light: #ffeef5;
+            --baby-pink-dark: #f8a5c2;
+            --glow-color: rgba(254, 197, 213, 0.6);
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Playfair Display', serif;
+            position: relative;
+        }
+
+        /* Starfield Background */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px white; }
+        }
+
+        .star.clicked {
+            animation: starBurst 0.6s ease-out forwards;
+        }
+
+        @keyframes starBurst {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; box-shadow: 0 0 30px white; }
+        }
+
+        /* Main Scene with Parallax */
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .scene.zoomed {
+            transform: scale(1.3) translateZ(100px);
+        }
+
+        /* Moon Glow */
+        .moon {
+            position: absolute;
+            top: 10%;
+            right: 15%;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #fffacd, #f0e68c);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(255, 250, 205, 0.5), 0 0 100px rgba(255, 250, 205, 0.3);
+            opacity: 0.9;
+            z-index: 2;
+        }
+
+        /* Initial Heart Container */
+        .heart-wrapper {
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 20px rgba(254, 197, 213, 0.8));
+        }
+
+        .heart-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .main-heart {
+            width: 180px;
+            height: 162px;
+            position: relative;
+            background: linear-gradient(135deg, #fec5d5 0%, #f8a5c2 100%);
+            transform: rotate(-45deg);
+            animation: heartbeat 1.2s ease-in-out infinite;
+            box-shadow: 
+                0 0 30px rgba(254, 197, 213, 0.8),
+                0 0 60px rgba(254, 197, 213, 0.4),
+                inset 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .main-heart::before,
+        .main-heart::after {
+            content: '';
+            width: 180px;
+            height: 162px;
+            position: absolute;
+            background: linear-gradient(135deg, #fec5d5 0%, #f8a5c2 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 30px rgba(254, 197, 213, 0.6),
+                inset 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .main-heart::before {
+            top: -90px;
+            left: 0;
+        }
+
+        .main-heart::after {
+            left: 90px;
+            top: 0;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { 
+                transform: rotate(-45deg) scale(1); 
+                filter: brightness(1);
+            }
+            25% { 
+                transform: rotate(-45deg) scale(1.08); 
+                filter: brightness(1.2);
+            }
+            50% { 
+                transform: rotate(-45deg) scale(1); 
+                filter: brightness(1);
+            }
+            75% { 
+                transform: rotate(-45deg) scale(1.05); 
+                filter: brightness(1.1);
+            }
+        }
+
+        .heart-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .heart-text .click-me {
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(254, 197, 213, 0.8);
+            display: block;
+            margin-bottom: 8px;
+            animation: textGlow 2s ease-in-out infinite;
+        }
+
+        .heart-text .birthday-queen {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(254, 197, 213, 0.8); }
+            50% { text-shadow: 0 0 20px rgba(255, 255, 255, 1), 0 0 40px rgba(254, 197, 213, 1), 0 0 60px rgba(254, 197, 213, 0.6); }
+        }
+
+        /* Explosion Particles */
+        .explosion-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .particle-heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            opacity: 0;
+        }
+
+        .particle-heart::before {
+            content: '❤️';
+            font-size: 20px;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Seed */
+        .seed-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            opacity: 0;
+        }
+
+        .seed {
+            width: 16px;
+            height: 20px;
+            background: linear-gradient(135deg, #fec5d5, #f8a5c2);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 0 20px rgba(254, 197, 213, 0.8);
+            animation: seedFall 1.5s cubic-bezier(0.5, 0, 0.5, 1) forwards;
+        }
+
+        @keyframes seedFall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(200px) rotate(360deg) scale(0.8);
+                opacity: 1;
+            }
+        }
+
+        /* Ground */
+        .ground {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #fec5d5, #f8a5c2, #fec5d5, transparent);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 20px rgba(254, 197, 213, 0.6);
+            transition: all 1s ease;
+        }
+
+        .ground.show {
+            width: 400px;
+            opacity: 1;
+        }
+
+        /* Tree Container */
+        .tree-stage {
+            position: absolute;
+            bottom: 83px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            z-index: 5;
+            opacity: 0;
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tree-stage.visible {
+            opacity: 1;
+        }
+
+        .tree-stage.moved {
+            left: 75%;
+            transform: translateX(-50%) scale(0.8);
+        }
+
+        /* SVG Tree */
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 0 10px rgba(254, 197, 213, 0.3));
+        }
+
+        .tree-branch {
+            fill: none;
+            stroke: url(#branchGradient);
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+        }
+
+        .tree-branch.growing {
+            opacity: 1;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: growBranch 2s ease-out forwards;
+        }
+
+        @keyframes growBranch {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Heart Leaves */
+        .leaf-heart {
+            position: absolute;
+            transform-origin: center bottom;
+            opacity: 0;
+            filter: drop-shadow(0 0 8px currentColor);
+            transition: all 0.3s ease;
+        }
+
+        .leaf-heart:hover {
+            transform: scale(1.3) !important;
+            filter: drop-shadow(0 0 20px currentColor) brightness(1.3);
+            z-index: 100;
+        }
+
+        .leaf-heart svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        @keyframes leafAppear {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.3) rotate(180deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1) rotate(var(--rotation));
+                opacity: 1;
+            }
+        }
+
+        .leaf-heart.grown {
+            animation: leafAppear 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        /* Sparkles */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleFloat 3s ease-in-out infinite;
+            box-shadow: 0 0 10px white, 0 0 20px currentColor;
+        }
+
+        @keyframes sparkleFloat {
+            0%, 100% {
+                transform: translateY(0) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: translateY(-30px) scale(1) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        /* Falling Petals */
+        .petal {
+            position: absolute;
+            top: -50px;
+            pointer-events: none;
+            animation: petalFall linear forwards;
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(0) rotate(0deg) translateX(0);
+                opacity: 1;
+            }
+            25% {
+                transform: translateY(25vh) rotate(90deg) translateX(20px);
+            }
+            50% {
+                transform: translateY(50vh) rotate(180deg) translateX(-20px);
+            }
+            75% {
+                transform: translateY(75vh) rotate(270deg) translateX(20px);
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg) translateX(0);
+                opacity: 0;
+            }
+        }
+
+        /* Message Container */
+        .message-container {
+            position: absolute;
+            left: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            max-width: 40%;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .message-container.show {
+            opacity: 1;
+        }
+
+        .name-reveal {
+            font-family: 'Dancing Script', cursive;
+            font-size: 56px;
+            background: linear-gradient(45deg, #fec5d5, #fff, #fec5d5, #f8a5c2);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: gradientShift 3s ease infinite;
+            filter: drop-shadow(0 0 30px rgba(254, 197, 213, 0.8));
+            text-align: center;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .name-reveal.show {
+            opacity: 1;
+            animation: nameGlow 2s ease-in-out, gradientShift 3s ease infinite;
+        }
+
+        @keyframes nameGlow {
+            0% {
+                text-shadow: 0 0 10px rgba(254, 197, 213, 0);
+                transform: scale(0.8);
+            }
+            50% {
+                text-shadow: 0 0 40px rgba(254, 197, 213, 1), 0 0 80px rgba(254, 197, 213, 0.6);
+                transform: scale(1.05);
+            }
+            100% {
+                text-shadow: 0 0 20px rgba(254, 197, 213, 0.6);
+                transform: scale(1);
+            }
+        }
+
+        .typewriter-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #fff;
+            line-height: 2;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            min-height: 200px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 28px;
+            background: linear-gradient(to bottom, #fec5d5, #f8a5c2);
+            margin-left: 5px;
+            animation: cursorBlink 1s infinite;
+            vertical-align: middle;
+            box-shadow: 0 0 10px #fec5d5;
+        }
+
+        @keyframes cursorBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Ambient Glow */
+        .ambient-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(254, 197, 213, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: ambientPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes ambientPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Tree Glow Effect */
+        .tree-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(254, 197, 213, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+
+        .tree-glow.active {
+            opacity: 1;
+            animation: treePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes treePulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.6; }
+        }
+
+        /* Instructions */
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            text-align: center;
+            z-index: 100;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Glow -->
+    <div class="ambient-glow"></div>
+
+    <!-- Stars Background -->
+    <div class="stars-container" id="starsContainer"></div>
+
+    <!-- Moon -->
+    <div class="moon"></div>
+
+    <!-- Main Scene -->
+    <div class="scene" id="scene">
+        <!-- Initial Heart -->
+        <div class="heart-wrapper" id="heartWrapper">
+            <div class="main-heart"></div>
+            <div class="heart-text">
+                <span class="click-me">Click me :)</span>
+                <span class="birthday-queen">Birthday Queen!!</span>
+            </div>
+        </div>
+
+        <!-- Explosion Container -->
+        <div class="explosion-container" id="explosionContainer"></div>
+
+        <!-- Seed -->
+        <div class="seed-container" id="seedContainer">
+            <div class="seed"></div>
+        </div>
+
+        <!-- Ground -->
+        <div class="ground" id="ground"></div>
+
+        <!-- Tree Stage -->
+        <div class="tree-stage" id="treeStage">
+            <div class="tree-glow" id="treeGlow"></div>
+            <svg class="tree-svg" id="treeSvg" viewBox="0 0 600 600">
+                <defs>
+                    <linearGradient id="branchGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" style="stop-color:#f8a5c2;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#fec5d5;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ffeef5;stop-opacity:1" />
+                    </linearGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+                <!-- Branches will be added dynamically -->
+            </svg>
+            <!-- Leaves container -->
+            <div id="leavesContainer"></div>
+        </div>
+
+        <!-- Message Container -->
+        <div class="message-container" id="messageContainer">
+            <div class="name-reveal" id="nameReveal">SHLOKA ✨</div>
+            <div class="typewriter-text" id="typewriterText"></div>
+            <span class="cursor" id="cursor"></span>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions" id="instructions">Click the stars! ✨</div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            starCount: 150,
+            leafCount: 150,
+            petalCount: 50,
+            sparkleCount: 30,
+            colors: [
+                '#ff0000', '#ff1493', '#ff69b4', '#ffb6c1', '#ffc0cb',
+                '#ffa500', '#ffd700', '#ffff00', '#adff2f', '#00ff00',
+                '#00fa9a', '#00ced1', '#1e90ff', '#9370db', '#da70d6',
+                '#ff6347', '#ff4500', '#32cd32', '#87ceeb', '#dda0dd',
+                '#f0e68c', '#ff8c00', '#40e0d0', '#ee82ee', '#f5deb3'
+            ],
+            message: "I wanted to send you a huge Happy Birthday and tell you how much I admire the person you are becoming. Every year, you seem to get wiser, kinder, and even more fun to be around. I hope this birthday marks the start of your best year yet. May you find new reasons to smile every single day, and may all those big goals you’ve been working toward finally come to life. You have so much talent and heart. Have the most wonderful day!!! 🌸🌸🌸🎾🎾🎾🥳🥳🥳✨✨✨🎂🎂🎂💌💌💌And so sorry if I have done something and that hurts you. Once again happy birthday.And also all the best for your 10th class.🫶🏻🫶🏻🫶🏻🥺🥺🥺"
+        };
+
+        // State
+        let isAnimating = false;
+        let animationPhase = 'initial';
+
+        // Elements
+        const scene = document.getElementById('scene');
+        const heartWrapper = document.getElementById('heartWrapper');
+        const explosionContainer = document.getElementById('explosionContainer');
+        const seedContainer = document.getElementById('seedContainer');
+        const ground = document.getElementById('ground');
+        const treeStage = document.getElementById('treeStage');
+        const treeSvg = document.getElementById('treeSvg');
+        const leavesContainer = document.getElementById('leavesContainer');
+        const messageContainer = document.getElementById('messageContainer');
+        const nameReveal = document.getElementById('nameReveal');
+        const typewriterText = document.getElementById('typewriterText');
+        const cursor = document.getElementById('cursor');
+        const treeGlow = document.getElementById('treeGlow');
+
+        // Initialize Stars
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            for (let i = 0; i < CONFIG.starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 5 + 's';
+                
+                star.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    this.classList.add('clicked');
+                    createSparkleBurst(e.clientX, e.clientY);
+                    setTimeout(() => {
+                        this.classList.remove('clicked');
+                    }, 600);
+                });
+                
+                container.appendChild(star);
+            }
+        }
+
+        // Sparkle Burst on Star Click
+        function createSparkleBurst(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = x + 'px';
+                sparkle.style.top = y + 'px';
+                sparkle.style.background = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+                const angle = (i / 8) * Math.PI * 2;
+                const velocity = 50 + Math.random() * 50;
+                sparkle.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                sparkle.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                document.body.appendChild(sparkle);
+                
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        // Heart Click Handler
+        heartWrapper.addEventListener('click', startMagic);
+
+        function startMagic() {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // Zoom effect
+            scene.classList.add('zoomed');
+
+            // Explode heart
+            setTimeout(() => {
+                explodeHeart();
+            }, 300);
+        }
+
+        function explodeHeart() {
+            // Create explosion particles
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle-heart';
+                particle.innerHTML = '💖';
+                const angle = (Math.random() * Math.PI * 2);
+                const velocity = 100 + Math.random() * 200;
+                particle.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                particle.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                particle.style.animation = `explode 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards`;
+                particle.style.color = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+                explosionContainer.appendChild(particle);
+            }
+
+            // Fade out heart
+            heartWrapper.style.transition = 'all 0.5s ease';
+            heartWrapper.style.opacity = '0';
+            heartWrapper.style.transform = 'scale(0)';
+
+            setTimeout(() => {
+                heartWrapper.style.display = 'none';
+                showSeed();
+            }, 500);
+        }
+
+        function showSeed() {
+            seedContainer.style.opacity = '1';
+            
+            setTimeout(() => {
+                ground.classList.add('show');
+                
+                setTimeout(() => {
+                    seedContainer.style.opacity = '0';
+                    growTree();
+                }, 1500);
+            }, 1000);
+        }
+
+        function growTree() {
+            treeStage.classList.add('visible');
+            treeGlow.classList.add('active');
+
+            // Create complex tree structure
+            const branches = createTreeStructure();
+            
+            // Animate branches growing
+            let delay = 0;
+            branches.forEach((pathData, index) => {
+                setTimeout(() => {
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', pathData);
+                    path.setAttribute('class', 'tree-branch growing');
+                    path.style.animationDelay = '0s';
+                    treeSvg.appendChild(path);
+                }, delay);
+                delay += 100;
+            });
+
+            // Add leaves after branches
+            setTimeout(() => {
+                addHeartLeaves();
+            }, delay + 1000);
+        }
+
+        function createTreeStructure() {
+            const paths = [];
+            
+            // Main trunk - organic curves
+            paths.push('M 300 600 Q 295 500 300 400 Q 305 300 300 200 Q 298 150 300 100');
+            
+            // Primary branches - left
+            paths.push('M 300 400 Q 250 380 200 350 Q 160 320 120 300');
+            paths.push('M 300 400 Q 220 360 180 320 Q 140 290 100 260');
+            paths.push('M 300 300 Q 240 280 190 250 Q 150 220 110 200');
+            paths.push('M 300 300 Q 200 260 160 220 Q 120 190 80 170');
+            paths.push('M 300 200 Q 220 180 170 150 Q 130 120 90 100');
+            paths.push('M 300 200 Q 180 160 140 130 Q 100 100 60 80');
+            paths.push('M 300 100 Q 200 80 150 60 Q 110 40 70 30');
+            
+            // Primary branches - right
+            paths.push('M 300 400 Q 350 380 400 350 Q 440 320 480 300');
+            paths.push('M 300 400 Q 380 360 420 320 Q 460 290 500 260');
+            paths.push('M 300 300 Q 360 280 410 250 Q 450 220 490 200');
+            paths.push('M 300 300 Q 400 260 440 220 Q 480 190 520 170');
+            paths.push('M 300 200 Q 380 180 430 150 Q 470 120 510 100');
+            paths.push('M 300 200 Q 420 160 460 130 Q 500 100 540 80');
+            paths.push('M 300 100 Q 400 80 450 60 Q 490 40 530 30');
+            
+            // Secondary branches - left
+            paths.push('M 120 300 Q 80 280 50 270');
+            paths.push('M 120 300 Q 90 260 60 240');
+            paths.push('M 100 260 Q 60 240 30 220');
+            paths.push('M 110 200 Q 70 180 40 160');
+            paths.push('M 80 170 Q 40 150 20 130');
+            paths.push('M 90 100 Q 50 80 30 60');
+            paths.push('M 60 80 Q 30 60 10 50');
+            
+            // Secondary branches - right
+            paths.push('M 480 300 Q 520 280 550 270');
+            paths.push('M 480 300 Q 510 260 540 240');
+            paths.push('M 500 260 Q 540 240 570 220');
+            paths.push('M 490 200 Q 530 180 560 160');
+            paths.push('M 520 170 Q 560 150 580 130');
+            paths.push('M 510 100 Q 550 80 570 60');
+            paths.push('M 540 80 Q 570 60 590 50');
+            
+            // Tertiary branches for fullness
+            paths.push('M 200 350 Q 170 330 150 340');
+            paths.push('M 400 350 Q 430 330 450 340');
+            paths.push('M 190 250 Q 160 230 140 240');
+            paths.push('M 410 250 Q 440 230 460 240');
+            paths.push('M 170 150 Q 140 130 120 140');
+            paths.push('M 430 150 Q 460 130 480 140');
+            
+            return paths;
+        }
+
+        function addHeartLeaves() {
+            // Generate positions along branches
+            const positions = generateLeafPositions();
+            
+            let delay = 0;
+            positions.forEach((pos, index) => {
+                setTimeout(() => {
+                    createLeaf(pos.x, pos.y, index);
+                }, delay);
+                delay += 15; // Fast appearing for density
+            });
+
+            // Start ambient effects
+            setTimeout(() => {
+                startAmbientEffects();
+                moveTreeAndShowMessage();
+            }, delay + 500);
+        }
+
+        function generateLeafPositions() {
+            const positions = [];
+            
+            // Distribute leaves along branch paths
+            const branchLines = [
+                // Main trunk area
+                {x: 300, y: 550, spread: 20}, {x: 300, y: 500, spread: 25},
+                {x: 300, y: 450, spread: 30}, {x: 300, y: 350, spread: 35},
+                {x: 300, y: 250, spread: 40}, {x: 300, y: 150, spread: 45},
+                
+                // Left branches
+                {x: 250, y: 380, spread: 30}, {x: 200, y: 350, spread: 35},
+                {x: 160, y: 320, spread: 30}, {x: 120, y: 300, spread: 25},
+                {x: 80, y: 280, spread: 25}, {x: 50, y: 270, spread: 20},
+                
+                {x: 220, y: 360, spread: 30}, {x: 180, y: 320, spread: 35},
+                {x: 140, y: 290, spread: 30}, {x: 100, y: 260, spread: 25},
+                {x: 60, y: 240, spread: 25}, {x: 30, y: 220, spread: 20},
+                
+                {x: 240, y: 280, spread: 30}, {x: 190, y: 250, spread: 35},
+                {x: 150, y: 220, spread: 30}, {x: 110, y: 200, spread: 25},
+                {x: 70, y: 180, spread: 25}, {x: 40, y: 160, spread: 20},
+                
+                {x: 200, y: 260, spread: 30}, {x: 160, y: 220, spread: 35},
+                {x: 120, y: 190, spread: 30}, {x: 80, y: 170, spread: 25},
+                {x: 40, y: 150, spread: 25}, {x: 20, y: 130, spread: 20},
+                
+                {x: 220, y: 180, spread: 30}, {x: 170, y: 150, spread: 35},
+                {x: 130, y: 120, spread: 30}, {x: 90, y: 100, spread: 25},
+                {x: 50, y: 80, spread: 25}, {x: 30, y: 60, spread: 20},
+                
+                {x: 180, y: 160, spread: 30}, {x: 140, y: 130, spread: 35},
+                {x: 100, y: 100, spread: 30}, {x: 60, y: 80, spread: 25},
+                {x: 30, y: 60, spread: 25}, {x: 10, y: 50, spread: 15},
+                
+                {x: 200, y: 80, spread: 30}, {x: 150, y: 60, spread: 35},
+                {x: 110, y: 40, spread: 30}, {x: 70, y: 30, spread: 25},
+                
+                // Right branches (mirror)
+                {x: 350, y: 380, spread: 30}, {x: 400, y: 350, spread: 35},
+                {x: 440, y: 320, spread: 30}, {x: 480, y: 300, spread: 25},
+                {x: 520, y: 280, spread: 25}, {x: 550, y: 270, spread: 20},
+                
+                {x: 380, y: 360, spread: 30}, {x: 420, y: 320, spread: 35},
+                {x: 460, y: 290, spread: 30}, {x: 500, y: 260, spread: 25},
+                {x: 540, y: 240, spread: 25}, {x: 570, y: 220, spread: 20},
+                
+                {x: 360, y: 280, spread: 30}, {x: 410, y: 250, spread: 35},
+                {x: 450, y: 220, spread: 30}, {x: 490, y: 200, spread: 25},
+                {x: 530, y: 180, spread: 25}, {x: 560, y: 160, spread: 20},
+                
+                {x: 400, y: 260, spread: 30}, {x: 440, y: 220, spread: 35},
+                {x: 480, y: 190, spread: 30}, {x: 520, y: 170, spread: 25},
+                {x: 560, y: 150, spread: 25}, {x: 580, y: 130, spread: 20},
+                
+                {x: 380, y: 180, spread: 30}, {x: 430, y: 150, spread: 35},
+                {x: 470, y: 120, spread: 30}, {x: 510, y: 100, spread: 25},
+                {x: 550, y: 80, spread: 25}, {x: 570, y: 60, spread: 20},
+                
+                {x: 420, y: 160, spread: 30}, {x: 460, y: 130, spread: 35},
+                {x: 500, y: 100, spread: 30}, {x: 540, y: 80, spread: 25},
+                {x: 570, y: 60, spread: 25}, {x: 590, y: 50, spread: 15},
+                
+                {x: 400, y: 80, spread: 30}, {x: 450, y: 60, spread: 35},
+                {x: 490, y: 40, spread: 30}, {x: 530, y: 30, spread: 25},
+                
+                // Top crown
+                {x: 300, y: 80, spread: 50}, {x: 250, y: 60, spread: 40},
+                {x: 350, y: 60, spread: 40}, {x: 200, y: 40, spread: 35},
+                {x: 400, y: 40, spread: 35}, {x: 300, y: 20, spread: 45},
+                {x: 150, y: 30, spread: 30}, {x: 450, y: 30, spread: 30},
+                {x: 100, y: 20, spread: 25}, {x: 500, y: 20, spread: 25},
+                {x: 300, y: 5, spread: 40}
+            ];
+            
+            // Generate multiple leaves per position for density
+            branchLines.forEach(point => {
+                const count = 3 + Math.floor(Math.random() * 4); // 3-6 leaves per point
+                for (let i = 0; i < count; i++) {
+                    positions.push({
+                        x: point.x + (Math.random() - 0.5) * point.spread * 2,
+                        y: point.y + (Math.random() - 0.5) * point.spread * 2
+                    });
+                }
+            });
+            
+            return positions;
+        }
+
+        function createLeaf(x, y, index) {
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf-heart';
+            
+            const size = 12 + Math.random() * 16;
+            const color = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+            const rotation = Math.random() * 360;
+            
+            leaf.style.left = (x - size/2) + 'px';
+            leaf.style.top = (y - size/2) + 'px';
+            leaf.style.width = size + 'px';
+            leaf.style.height = size + 'px';
+            leaf.style.setProperty('--rotation', rotation + 'deg');
+            leaf.style.color = color;
+            
+            // Create SVG heart with glow
+            leaf.innerHTML = `
+                <svg viewBox="0 0 24 24" style="filter: drop-shadow(0 0 8px ${color});">
+                    <defs>
+                        <radialGradient id="grad${index}" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" style="stop-color:white;stop-opacity:0.8" />
+                            <stop offset="100%" style="stop-color:${color};stop-opacity:1" />
+                        </radialGradient>
+                    </defs>
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" 
+                          fill="url(#grad${index})" 
+                          stroke="${color}" 
+                          stroke-width="0.5"/>
+                </svg>
+            `;
+            
+            leavesContainer.appendChild(leaf);
+            
+            // Trigger animation
+            setTimeout(() => {
+                leaf.classList.add('grown');
+            }, 10);
+            
+            // Add hover glow effect
+            leaf.addEventListener('mouseenter', () => {
+                leaf.style.filter = `drop-shadow(0 0 20px ${color}) brightness(1.5)`;
+            });
+            leaf.addEventListener('mouseleave', () => {
+                leaf.style.filter = `drop-shadow(0 0 8px ${color})`;
+            });
+        }
+
+        function startAmbientEffects() {
+            // Continuous sparkles around tree
+            setInterval(() => {
+                if (Math.random() > 0.3) {
+                    createTreeSparkle();
+                }
+            }, 200);
+
+            // Falling petals
+            setInterval(() => {
+                if (Math.random() > 0.5) {
+                    createFallingPetal();
+                }
+            }, 300);
+        }
+
+        function createTreeSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            const rect = treeStage.getBoundingClientRect();
+            sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+            sparkle.style.top = (rect.top + Math.random() * rect.height * 0.8) + 'px';
+            sparkle.style.background = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+            document.body.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 3000);
+        }
+
+        function createFallingPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.innerHTML = '🌸';
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.fontSize = (15 + Math.random() * 15) + 'px';
+            petal.style.animationDuration = (4 + Math.random() * 4) + 's';
+            petal.style.opacity = 0.6 + Math.random() * 0.4;
+            document.body.appendChild(petal);
+            
+            setTimeout(() => petal.remove(), 9000);
+        }
+
+        function moveTreeAndShowMessage() {
+            // Move tree to right
+            treeStage.classList.add('moved');
+            
+            // Zoom out slightly
+            scene.classList.remove('zoomed');
+            
+            setTimeout(() => {
+                messageContainer.classList.add('show');
+                
+                // Show name with glow
+                setTimeout(() => {
+                    nameReveal.classList.add('show');
+                    
+                    // Start typewriter after name
+                    setTimeout(() => {
+                        typewriterEffect();
+                    }, 1500);
+                }, 500);
+            }, 1000);
+        }
+
+        function typewriterEffect() {
+            const lines = CONFIG.message.split('\n');
+            let lineIndex = 0;
+            let charIndex = 0;
+            let currentHTML = '';
+
+            function type() {
+                if (lineIndex < lines.length) {
+                    const currentLine = lines[lineIndex];
+                    if (charIndex < currentLine.length) {
+                        currentHTML += currentLine[charIndex];
+                        typewriterText.innerHTML = currentHTML.replace(/\n/g, '<br>');
+                        charIndex++;
+                        setTimeout(type, 40 + Math.random() * 40); // Variable speed for realism
+                    } else {
+                        currentHTML += '<br><br>';
+                        lineIndex++;
+                        charIndex = 0;
+                        setTimeout(type, 400);
+                    }
+                } else {
+                    // Hide cursor when done
+                    setTimeout(() => {
+                        cursor.style.display = 'none';
+                    }, 1000);
+                }
+            }
+
+            type();
+        }
+
+        // Initialize
+        createStars();
+
+        // Add parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            if (animationPhase === 'initial') {
+                const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                heartWrapper.style.transform = `translate(${x}px, ${y}px)`;
+            }
+        });
+
+        // Add random sparkles on click anywhere
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.heart-wrapper') || e.target.closest('.star')) return;
+            
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = (e.clientX + (Math.random() - 0.5) * 50) + 'px';
+                    sparkle.style.top = (e.clientY + (Math.random() - 0.5) * 50) + 'px';
+                    sparkle.style.background = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+                    document.body.appendChild(sparkle);
+                    setTimeout(() => sparkle.remove(), 3000);
+                }, i * 50);
+            }
+        });
+    </script>
+</body>
+</html>
